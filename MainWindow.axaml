@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="600"
+        x:Class="GumballMachine.MainWindow"
+        Title="Mighty Gumball Machine"
+        Width="720" Height="640"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="Mighty Gumball Machine"
+                       FontSize="26" FontWeight="Bold" />
+            <TextBlock Text="No design patterns - just state constants + if/else"
+                       FontSize="13" Opacity="0.6" />
+        </StackPanel>
+
+        <!-- Main body: state display + action buttons -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,20,0,0">
+
+            <!-- Left side: state + count -->
+            <Border Grid.Column="0"
+                    Background="#1e1e2e"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,10,0">
+                <StackPanel Spacing="18">
+                    <TextBlock Text="CURRENT STATE" FontSize="11"
+                               FontWeight="Bold" Opacity="0.5" />
+                    <TextBlock x:Name="StateText"
+                               Text="SOLD_OUT"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="#ff6b6b" />
+
+                    <TextBlock Text="GUMBALLS REMAINING" FontSize="11"
+                               FontWeight="Bold" Opacity="0.5" Margin="0,10,0,0" />
+                    <TextBlock x:Name="CountText"
+                               Text="0"
+                               FontSize="40"
+                               FontWeight="Bold" />
+
+                    <TextBlock Text="LAST ACTION" FontSize="11"
+                               FontWeight="Bold" Opacity="0.5" Margin="0,10,0,0" />
+                    <Border Background="#2a2a3e" CornerRadius="6" Padding="10" MinHeight="60">
+                        <TextBlock x:Name="MessageText"
+                                   Text="(none yet)"
+                                   TextWrapping="Wrap"
+                                   FontSize="13" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Right side: action buttons -->
+            <Border Grid.Column="1"
+                    Background="#1e1e2e"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="10,0,0,0">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="ACTIONS" FontSize="11"
+                               FontWeight="Bold" Opacity="0.5" />
+
+                    <Button Content="Insert Quarter"
+                            Click="OnInsertQuarter"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="12" FontSize="15"
+                            Background="#4a9eff" Foreground="White" />
+
+                    <Button Content="Eject Quarter"
+                            Click="OnEjectQuarter"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="12" FontSize="15"
+                            Background="#f9a825" Foreground="Black" />
+
+                    <Button Content="Turn Crank"
+                            Click="OnTurnCrank"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="12" FontSize="15"
+                            Background="#66bb6a" Foreground="Black" />
+
+                    <Separator Margin="0,10" />
+
+                    <TextBlock Text="REFILL MACHINE" FontSize="11"
+                               FontWeight="Bold" Opacity="0.5" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <NumericUpDown x:Name="RefillBox"
+                                       Value="5" Minimum="0" Maximum="100"
+                                       Width="120" />
+                        <Button Content="Refill"
+                                Click="OnRefill"
+                                Padding="12,6"
+                                Background="#ab47bc" Foreground="White" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <TextBlock Grid.Row="2"
+                   Text="Tip: start by refilling the machine, then insert a quarter and turn the crank."
+                   FontSize="12"
+                   Opacity="0.5"
+                   Margin="0,16,0,0" />
+    </Grid>
+</Window>
