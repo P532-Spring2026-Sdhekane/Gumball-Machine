@@ -114,6 +114,7 @@ D:\Progams\Gumball-Machine\obj\Debug\net8.0\GumballMachine.GeneratedMSBuildEdito
 D:\Progams\Gumball-Machine\obj\Debug\net8.0\GumballMachine.AssemblyInfoInputs.cache
 D:\Progams\Gumball-Machine\obj\Debug\net8.0\GumballMachine.AssemblyInfo.cs
 D:\Progams\Gumball-Machine\obj\Debug\net8.0\GumballMachine.csproj.CoreCompileInputs.cache
+D:\Progams\Gumball-Machine\obj\Debug\net8.0\GumballMachine.sourcelink.json
 D:\Progams\Gumball-Machine\obj\Debug\net8.0\Avalonia\references
 D:\Progams\Gumball-Machine\obj\Debug\net8.0\Avalonia\original.dll
 D:\Progams\Gumball-Machine\obj\Debug\net8.0\Avalonia\original.pdb

@@ -11,13 +11,14 @@ public class GumballMachine
     public const int NO_QUARTER = 1;
     public const int HAS_QUARTER = 2;
     public const int SOLD       = 3;
+     public const int WINNER     = 4;
 
     // Current state - starts in SOLD_OUT until we're loaded with gumballs
     private int state = SOLD_OUT;
 
     // How many gumballs are left in the machine
     private int count = 0;
-
+    private readonly Random _random = new Random();
     // Last human-readable message produced by an action (for the UI to show)
     public string LastMessage { get; private set; } = "";
 
@@ -30,6 +31,7 @@ public class GumballMachine
         NO_QUARTER  => "NO_QUARTER",
         HAS_QUARTER => "HAS_QUARTER",
         SOLD        => "SOLD",
+        WINNER      => "WINNER",
         _           => "UNKNOWN"
     };
 
@@ -89,7 +91,7 @@ public class GumballMachine
     // Customer turns the crank
     public void TurnCrank()
     {
-        if (state == SOLD)
+        if (state == SOLD || state == WINNER)
         {
             LastMessage = "Turning twice doesn't get you another gumball!";
         }
@@ -107,6 +109,21 @@ public class GumballMachine
             state = SOLD;
             Dispense();
         }
+        else if (state == HAS_QUARTER)
+        {
+            int winner = _random.Next(10); 
+            if (winner == 0 && count > 1)
+            {
+                LastMessage = "You turned... LOTTERY! ";
+                state = WINNER;
+            }
+            else
+            {
+                LastMessage = "You turned... ";
+                state = SOLD;
+            }
+            Dispense();
+        }
     }
 
     // Internal: dispense a gumball (called from TurnCrank when state == SOLD)
@@ -116,6 +133,33 @@ public class GumballMachine
         {
             LastMessage += "A gumball comes rolling out the slot";
             count = count - 1;
+            if (count == 0)
+            {
+                LastMessage += " | Oops, out of gumballs!";
+                state = SOLD_OUT;
+            }
+            //Random_winner = new Random().Next(10) == 0; 
+            //if (Random_winner && count > 0)
+            //{
+            //    LastMessage += " | You win a second gumball!";
+            //    count = count - 1;
+            //}   
+            else
+            {
+                state = NO_QUARTER;
+            }
+        }
+        else if (state == WINNER)
+        {
+            LastMessage += "A gumball comes rolling out the slot";
+            count = count - 1;
+
+            if (count > 0)
+            {
+                LastMessage += " | A SECOND gumball comes rolling out!";
+                count = count - 1;
+            }
+ 
             if (count == 0)
             {
                 LastMessage += " | Oops, out of gumballs!";
