@@ -2,157 +2,216 @@ using System;
 
 namespace GumballMachine;
 
-// Plain port of the Head First Java GumballMachine class.
-// NO design patterns - just integer state constants and if/else branches.
+public interface IState
+{
+    void InsertQuarter();
+    void EjectQuarter();
+    void TurnCrank();
+    void Dispense();
+}
+
+
 public class GumballMachine
 {
-    // The four states from the state diagram
-    public const int SOLD_OUT   = 0;
-    public const int NO_QUARTER = 1;
-    public const int HAS_QUARTER = 2;
-    public const int SOLD       = 3;
+    public IState SoldOutState    { get; }
+    public IState NoQuarterState  { get; }
+    public IState HasQuarterState { get; }
+    public IState SoldState       { get; }
+    public IState WinnerState     { get; }
 
-    // Current state - starts in SOLD_OUT until we're loaded with gumballs
-    private int state = SOLD_OUT;
+    private IState _state;
 
-    // How many gumballs are left in the machine
-    private int count = 0;
+    private int _count;
 
-    // Last human-readable message produced by an action (for the UI to show)
-    public string LastMessage { get; private set; } = "";
+    public string LastMessage { get; set; } = "";
 
-    public int State => state;
-    public int Count => count;
-
-    public string StateName => state switch
+    public GumballMachine(int numberGumballs)
     {
-        SOLD_OUT    => "SOLD_OUT",
-        NO_QUARTER  => "NO_QUARTER",
-        HAS_QUARTER => "HAS_QUARTER",
-        SOLD        => "SOLD",
-        _           => "UNKNOWN"
-    };
+        SoldOutState    = new SoldOutState(this);
+        NoQuarterState  = new NoQuarterState(this);
+        HasQuarterState = new HasQuarterState(this);
+        SoldState       = new SoldState(this);
+        WinnerState     = new WinnerState(this);
 
-    public GumballMachine(int count)
-    {
-        this.count = count;
-        if (count > 0)
-        {
-            state = NO_QUARTER;
-        }
+        _count = numberGumballs;
+        _state = numberGumballs > 0 ? NoQuarterState : SoldOutState;
     }
 
-    // Customer inserts a quarter
-    public void InsertQuarter()
-    {
-        if (state == HAS_QUARTER)
-        {
-            LastMessage = "You can't insert another quarter";
-        }
-        else if (state == NO_QUARTER)
-        {
-            state = HAS_QUARTER;
-            LastMessage = "You inserted a quarter";
-        }
-        else if (state == SOLD_OUT)
-        {
-            LastMessage = "You can't insert a quarter, the machine is sold out";
-        }
-        else if (state == SOLD)
-        {
-            LastMessage = "Please wait, we're already giving you a gumball";
-        }
-    }
-
-    // Customer changes their mind and wants the quarter back
-    public void EjectQuarter()
-    {
-        if (state == HAS_QUARTER)
-        {
-            LastMessage = "Quarter returned";
-            state = NO_QUARTER;
-        }
-        else if (state == NO_QUARTER)
-        {
-            LastMessage = "You haven't inserted a quarter";
-        }
-        else if (state == SOLD)
-        {
-            LastMessage = "Sorry, you already turned the crank";
-        }
-        else if (state == SOLD_OUT)
-        {
-            LastMessage = "You can't eject, you haven't inserted a quarter yet";
-        }
-    }
-
-    // Customer turns the crank
+    public void InsertQuarter() => _state.InsertQuarter();
+    public void EjectQuarter()  => _state.EjectQuarter();
     public void TurnCrank()
     {
-        if (state == SOLD)
-        {
-            LastMessage = "Turning twice doesn't get you another gumball!";
-        }
-        else if (state == NO_QUARTER)
-        {
-            LastMessage = "You turned but there's no quarter";
-        }
-        else if (state == SOLD_OUT)
-        {
-            LastMessage = "You turned, but there are no gumballs";
-        }
-        else if (state == HAS_QUARTER)
-        {
-            LastMessage = "You turned... ";
-            state = SOLD;
-            Dispense();
-        }
+        _state.TurnCrank();
+        _state.Dispense();   
     }
 
-    // Internal: dispense a gumball (called from TurnCrank when state == SOLD)
-    private void Dispense()
+    public void SetState(IState state) => _state = state;
+
+    public int Count => _count;
+    public void ReleaseBall()
     {
-        if (state == SOLD)
-        {
-            LastMessage += "A gumball comes rolling out the slot";
-            count = count - 1;
-            if (count == 0)
-            {
-                LastMessage += " | Oops, out of gumballs!";
-                state = SOLD_OUT;
-            }
-            else
-            {
-                state = NO_QUARTER;
-            }
-        }
-        else if (state == NO_QUARTER)
-        {
-            LastMessage = "You need to pay first";
-        }
-        else if (state == SOLD_OUT)
-        {
-            LastMessage = "No gumball dispensed";
-        }
-        else if (state == HAS_QUARTER)
-        {
-            LastMessage = "No gumball dispensed";
-        }
+        if (_count > 0) _count--;
     }
 
-    // Refill / reset helper so the UI can demo the full lifecycle
+    public IState CurrentState => _state;
+    public string StateName => _state.GetType().Name;
+
     public void Refill(int numGumballs)
     {
-        count = numGumballs;
-        if (count > 0)
+        _count = numGumballs;
+        if (_count > 0)
         {
-            state = NO_QUARTER;
+            _state = NoQuarterState;
             LastMessage = $"Machine refilled with {numGumballs} gumballs";
         }
         else
         {
-            state = SOLD_OUT;
+            _state = SoldOutState;
             LastMessage = "Refilled with 0 gumballs (still sold out)";
         }
     }
+}
+
+
+public class NoQuarterState : IState
+{
+    private readonly GumballMachine _machine;
+    public NoQuarterState(GumballMachine machine) => _machine = machine;
+
+    public void InsertQuarter()
+    {
+        _machine.LastMessage = "You inserted a quarter";
+        _machine.SetState(_machine.HasQuarterState);
+    }
+
+    public void EjectQuarter()
+        => _machine.LastMessage = "You haven't inserted a quarter";
+
+    public void TurnCrank()
+        => _machine.LastMessage = "You turned but there's no quarter";
+
+    public void Dispense() 
+}
+
+
+
+public class HasQuarterState : IState
+{
+    private readonly GumballMachine _machine;
+    private readonly Random _random = new Random();
+
+    public HasQuarterState(GumballMachine machine) => _machine = machine;
+
+    public void InsertQuarter()
+        => _machine.LastMessage = "You can't insert another quarter";
+
+    public void EjectQuarter()
+    {
+        _machine.LastMessage = "Quarter returned";
+        _machine.SetState(_machine.NoQuarterState);
+    }
+
+    public void TurnCrank()
+    {
+        int winner = _random.Next(10); // 0..9
+        if (winner == 0 && _machine.Count > 1)
+        {
+            _machine.LastMessage = "You turned... LOTTERY! ";
+            _machine.SetState(_machine.WinnerState);
+        }
+        else
+        {
+            _machine.LastMessage = "You turned... ";
+            _machine.SetState(_machine.SoldState);
+        }
+    }
+
+    public void Dispense() 
+}
+
+
+public class SoldState : IState
+{
+    private readonly GumballMachine _machine;
+    public SoldState(GumballMachine machine) => _machine = machine;
+
+    public void InsertQuarter()
+        => _machine.LastMessage = "Please wait, we're already giving you a gumball";
+
+    public void EjectQuarter()
+        => _machine.LastMessage = "Sorry, you already turned the crank";
+
+    public void TurnCrank()
+        => _machine.LastMessage = "Turning twice doesn't get you another gumball!";
+
+    public void Dispense()
+    {
+        _machine.LastMessage += "A gumball comes rolling out the slot";
+        _machine.ReleaseBall();
+
+        if (_machine.Count == 0)
+        {
+            _machine.LastMessage += " | Oops, out of gumballs!";
+            _machine.SetState(_machine.SoldOutState);
+        }
+        else
+        {
+            _machine.SetState(_machine.NoQuarterState);
+        }
+    }
+}
+
+public class WinnerState : IState
+{
+    private readonly GumballMachine _machine;
+    public WinnerState(GumballMachine machine) => _machine = machine;
+
+    public void InsertQuarter()
+        => _machine.LastMessage = "Please wait, we're already giving you a gumball";
+
+    public void EjectQuarter()
+        => _machine.LastMessage = "Sorry, you already turned the crank";
+
+    public void TurnCrank()
+        => _machine.LastMessage = "Turning twice doesn't get you another gumball!";
+
+    public void Dispense()
+    {
+        _machine.LastMessage += "A gumball comes rolling out the slot";
+        _machine.ReleaseBall();
+
+        if (_machine.Count > 0)
+        {
+            _machine.LastMessage += " | A SECOND gumball comes rolling out!";
+            _machine.ReleaseBall();
+        }
+
+        if (_machine.Count == 0)
+        {
+            _machine.LastMessage += " | Oops, out of gumballs!";
+            _machine.SetState(_machine.SoldOutState);
+        }
+        else
+        {
+            _machine.SetState(_machine.NoQuarterState);
+        }
+    }
+}
+
+public class SoldOutState : IState
+{
+    private readonly GumballMachine _machine;
+    public SoldOutState(GumballMachine machine) => _machine = machine;
+
+    public void InsertQuarter()
+        => _machine.LastMessage = "You can't insert a quarter, the machine is sold out";
+
+    public void EjectQuarter()
+        => _machine.LastMessage = "You can't eject, you haven't inserted a quarter yet";
+
+    public void TurnCrank()
+        => _machine.LastMessage = "You turned, but there are no gumballs";
+
+    public void Dispense()
+        => _machine.LastMessage = "No gumball dispensed";
 }

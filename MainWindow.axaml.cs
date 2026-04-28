@@ -12,8 +12,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        // Start empty, like the Java example where GumballMachine(0)
-        // leaves it in SOLD_OUT until refilled.
         _machine = new GumballMachine(0);
         RefreshUi();
     }
@@ -58,13 +56,15 @@ public partial class MainWindow : Window
         if (stateText != null)
         {
             stateText.Text = _machine.StateName;
-            stateText.Foreground = _machine.State switch
+            // Pick color based on the actual state object's type
+            stateText.Foreground = _machine.CurrentState switch
             {
-                GumballMachine.SOLD_OUT    => new SolidColorBrush(Color.Parse("#ff6b6b")),
-                GumballMachine.NO_QUARTER  => new SolidColorBrush(Color.Parse("#f9a825")),
-                GumballMachine.HAS_QUARTER => new SolidColorBrush(Color.Parse("#4a9eff")),
-                GumballMachine.SOLD        => new SolidColorBrush(Color.Parse("#66bb6a")),
-                _                          => new SolidColorBrush(Colors.White)
+                SoldOutState    => new SolidColorBrush(Color.Parse("#ff6b6b")),
+                NoQuarterState  => new SolidColorBrush(Color.Parse("#f9a825")),
+                HasQuarterState => new SolidColorBrush(Color.Parse("#4a9eff")),
+                SoldState       => new SolidColorBrush(Color.Parse("#66bb6a")),
+                WinnerState     => new SolidColorBrush(Color.Parse("#ffd700")),
+                _               => new SolidColorBrush(Colors.White)
             };
         }
 
